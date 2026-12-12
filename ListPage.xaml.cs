@@ -33,6 +33,13 @@ public partial class ListPage : ContentPage, IQueryAttributable
             return;
         }
 
+        if (slist.Budget <= 0)
+        {
+            await DisplayAlertAsync("Buget invalid",
+                "Introduceți un buget pozitiv (mai mare decât 0).", "OK");
+            return;
+        }
+
         slist.Date = DateTime.Now;
 
         try

@@ -11,4 +11,6 @@ public class ShopList
     public string Description { get; set; } = string.Empty;
 
     public DateTime Date { get; set; }
+
+    public decimal Budget { get; set; }
 }
