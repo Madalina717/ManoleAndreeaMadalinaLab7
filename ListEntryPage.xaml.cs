@@ -39,4 +39,14 @@ public partial class ListEntryPage : ContentPage
             ["ShopList"] = slist
         });
     }
+
+    async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        var query = e.NewTextValue ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(query))
+            collectionView.ItemsSource = await database.GetShopListsAsync();
+        else
+            collectionView.ItemsSource = await database.SearchShopListsAsync(query);
+    }
 }

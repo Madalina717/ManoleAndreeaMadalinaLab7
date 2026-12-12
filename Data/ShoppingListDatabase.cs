@@ -47,4 +47,13 @@ public class ShoppingListDatabase
         var db = await GetConnectionAsync();
         return await db.DeleteAsync(slist);
     }
+
+    public async Task<List<ShopList>> SearchShopListsAsync(string text)
+    {
+        var db = await GetConnectionAsync();
+        return await db.Table<ShopList>()
+            .Where(s => s.Description.Contains(text))
+            .OrderByDescending(s => s.Date)
+            .ToListAsync();
+    }
 }
