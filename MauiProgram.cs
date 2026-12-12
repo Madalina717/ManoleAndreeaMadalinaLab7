@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using ManoleAndreeaMadalinaLab7.Data;
+using Microsoft.Extensions.Logging;
+
 
 namespace ManoleAndreeaMadalinaLab7
 {
@@ -15,8 +17,12 @@ namespace ManoleAndreeaMadalinaLab7
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            builder.Services.AddSingleton<ShoppingListDatabase>();
+            builder.Services.AddSingleton<ListEntryPage>();
+            builder.Services.AddTransient<ListPage>();
+
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
             return builder.Build();
