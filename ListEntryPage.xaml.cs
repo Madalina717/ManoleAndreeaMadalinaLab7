@@ -52,5 +52,21 @@ public partial class ListEntryPage : ContentPage
         });
     }
 
-    
+    async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        var query = e.NewTextValue ?? string.Empty;
+
+        try
+        {
+            collectionView.ItemsSource = string.IsNullOrWhiteSpace(query)
+                ? await service.GetShopListsAsync()
+                : await service.SearchShopListsAsync(query);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Eroare",
+                $"Căutarea a eșuat: {ex.Message}", "OK");
+        }
+    }
+
 }

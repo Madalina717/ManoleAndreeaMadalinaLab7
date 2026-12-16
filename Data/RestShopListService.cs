@@ -32,4 +32,11 @@ public class RestShopListService : IShopListService
         HttpResponseMessage response = await client.DeleteAsync($"api/shoplists/{slist.ID}");
         response.EnsureSuccessStatusCode();
     }
+
+    public async Task<List<ShopList>> SearchShopListsAsync(string text)
+    {
+        var encodedText = Uri.EscapeDataString(text);
+        return await client.GetFromJsonAsync<List<ShopList>>($"api/shoplists/search?text={encodedText}")
+               ?? [];
+    }
 }
