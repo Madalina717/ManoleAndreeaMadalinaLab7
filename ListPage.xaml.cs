@@ -1,17 +1,17 @@
 using ManoleAndreeaMadalinaLab7.Models;
 using ManoleAndreeaMadalinaLab7.Data;
-using SQLite;
+
 
 namespace ManoleAndreeaMadalinaLab7;
 
 public partial class ListPage : ContentPage, IQueryAttributable
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListPage(ShoppingListDatabase database)
+    public ListPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -28,29 +28,30 @@ public partial class ListPage : ContentPage, IQueryAttributable
 
         if (string.IsNullOrWhiteSpace(slist.Description))
         {
-            await DisplayAlertAsync("Date incomplete",
-                "Introduceți descrierea listei de cumpărături.", "OK");
+            await DisplayAlertAsync("Date incomplete","Introduceți descrierea listei de cumpărături.", "OK");
             return;
         }
 
-        if (slist.Budget <= 0)
-        {
-            await DisplayAlertAsync("Buget invalid",
-                "Introduceți un buget pozitiv (mai mare decât 0).", "OK");
-            return;
-        }
+        
 
         slist.Date = DateTime.Now;
 
         try
         {
-            await database.SaveShopListAsync(slist);
+            await service.SaveShopListAsync(slist);
             await Shell.Current.GoToAsync("..");
         }
-        catch (SQLiteException)
+        catch (HttpRequestException ex)
         {
-            await DisplayAlertAsync("Eroare",
-                "Există deja o listă cu această descriere.", "OK");
+            await DisplayAlertAsync("Eroare",$"Lista nu a putut fi salvată: {ex.Message}", "OK");
+        }
+        catch (Exception ex)
+        {
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                await DisplayAlertAsync("Eroare",
+                    $"Lista nu a putut fi salvată: {ex.Message}", "OK");
+            });
         }
     }
 
@@ -65,7 +66,16 @@ public partial class ListPage : ContentPage, IQueryAttributable
             if (!confirm)
                 return;
 
-            await database.DeleteShopListAsync(slist);
+            try
+            {
+                await service.DeleteShopListAsync(slist);
+            }
+            catch (HttpRequestException ex)
+            {
+                await DisplayAlertAsync("Eroare",
+                    $"Lista nu a putut fi ștearsă: {ex.Message}", "OK");
+                return;
+            }
         }
 
         await Shell.Current.GoToAsync("..");
