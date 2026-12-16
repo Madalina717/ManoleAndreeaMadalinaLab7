@@ -69,4 +69,30 @@ public partial class ListEntryPage : ContentPage
         }
     }
 
+    async void OnRefreshing(object? sender, EventArgs e)
+    {
+        try
+        {
+            if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+            {
+                await DisplayAlertAsync("Fără conexiune",
+                    "Verificați conexiunea la internet.", "OK");
+                return;
+            }
+
+            var filter = searchBar.Text ?? string.Empty;
+            collectionView.ItemsSource = string.IsNullOrWhiteSpace(filter)
+                ? await service.GetShopListsAsync()
+                : await service.SearchShopListsAsync(filter);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Eroare",
+                $"Listele nu au putut fi reîmprospătate: {ex.Message}", "OK");
+        }
+        finally
+        {
+            refreshView.IsRefreshing = false;
+        }
+    }
 }
